@@ -1,0 +1,66 @@
+# Recipes
+
+### Express middleware
+
+```ts
+import { verify, keys, SigilError } from 'sigil'
+
+const key = keys.secret(process.env.SIGIL_SECRET!)
+
+export async function auth(req, res, next) {
+  const token = req.headers.authorization?.replace(/^Bearer /, '')
+  if (!token) return res.sendStatus(401)
+  try {
+    req.user = await verify(token, key, { audience: 'api', clockTolerance: 5 })
+    next()
+  } catch (err) {
+    if (err instanceof SigilError) return res.sendStatus(401)
+    next(err)
+  }
+}
+```
+
+### Access and refresh tokens
+
+```ts
+const access  = await sign({ uid }, key, { expiresIn: '15m', audience: 'api' })
+const refresh = await sign({ uid, sessionId }, key, { expiresIn: '30d', audience: 'refresh', jti: () => crypto.randomUUID() })
+
+// Use different audiences so neither token is accepted in place of the other
+await verify(refresh, key, { audience: 'refresh', revocationStore: store })
+```
+
+### Issuer and verifier on different services
+
+```ts
+// auth service: the only holder of the private key
+const priv = keys.import(process.env.SIGIL_PRIVATE_KEY!)
+const token = await sign({ uid }, priv, { issuer: 'auth' })
+
+// any other service: holds only the public key
+const pub = keys.import(process.env.SIGIL_PUBLIC_KEY!)
+await verify(token, pub, { issuer: 'auth' })
+```
+
+### Key rotation
+
+```ts
+import { verify, keys, InvalidTokenError } from 'sigil'
+
+const current = keys.secret(process.env.SIGIL_SECRET!)
+const previous = process.env.SIGIL_SECRET_OLD ? keys.secret(process.env.SIGIL_SECRET_OLD) : null
+
+async function verifyAny(token: string) {
+  try { return await verify(token, current) }
+  catch (err) {
+    if (!previous || !(err instanceof InvalidTokenError)) throw err
+    return verify(token, previous)
+  }
+}
+```
+
+Sign with the new key only. Remove the old key once the longest token lifetime has passed.
+
+### Cookies
+
+Encrypted and Ed25519 tokens fit easily in a cookie. Set `HttpOnly`, `Secure` and `SameSite`. ML-DSA tokens (~4.6 KB) can exceed the 4 KB cookie limit, so send them in the `Authorization` header.

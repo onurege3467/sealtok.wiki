@@ -1,0 +1,28 @@
+# Errors
+
+Every error extends `SigilError`, which has a stable `code`.
+
+| Class | `code` | When | Extra fields |
+|---|---|---|---|
+| `InvalidTokenError` | `INVALID_TOKEN` | Malformed token, wrong secret, tampered ciphertext, header mismatch, wrong `iss`/`aud`, missing `exp` | |
+| `InvalidSignatureError` | `INVALID_SIGNATURE` | The signature does not match the public key | |
+| `AlgorithmMismatchError` | `ALGORITHM_MISMATCH` | The token's algorithm does not belong to the key type | |
+| `TokenExpiredError` | `TOKEN_EXPIRED` | `exp` + `clockTolerance` has passed, or `maxAge` has been exceeded | `expiredAt: Date` |
+| `TokenNotBeforeError` | `TOKEN_NOT_BEFORE` | `nbf` − `clockTolerance` is still in the future | `notBefore: Date` |
+| `TokenRevokedError` | `TOKEN_REVOKED` | The revocation store reports the token as revoked | `jti`, `revokedAt`, `reason` |
+
+`keys.*`, `sign` and `verify` throw a plain `TypeError` when they are called with a key of the wrong type or with invalid input such as a short secret.
+
+```ts
+import { SigilError, TokenExpiredError } from 'sigil'
+
+try {
+  const data = await verify(token, key)
+} catch (err) {
+  if (err instanceof TokenExpiredError) return res.status(401).json({ error: 'expired', at: err.expiredAt })
+  if (err instanceof SigilError) return res.status(401).json({ error: err.code })
+  throw err   // a bug, not a bad token
+}
+```
+
+To avoid giving attackers hints, reply with one generic 401 and log `err.code` on the server.

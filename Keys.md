@@ -1,0 +1,51 @@
+# Keys
+
+Keys are frozen objects whose type is fixed when they are created. A `PublicKey` cannot be passed to `sign`. A `PrivateKey` cannot be passed to `verify`. A `SecretKey` cannot verify a signed token. These mistakes are caught by the TypeScript types and checked again at runtime.
+
+### `keys.secret(from?)`
+
+```ts
+keys.secret()                                // random 32 bytes
+keys.secret(process.env.SIGIL_SECRET!)       // string of at least 32 characters, stretched with HKDF-SHA256
+keys.secret(crypto.randomBytes(32))          // raw Buffer, exactly 32 bytes
+```
+
+| Input | Result |
+|---|---|
+| none | 32 random bytes from `crypto.randomBytes` |
+| `string` of 32+ characters | `HKDF-SHA256(ikm = string, salt = empty, info = "sigil/v1/secret", 32 bytes)` |
+| `string` of fewer than 32 characters | throws `TypeError` |
+| `Buffer` of exactly 32 bytes | copied as is |
+| `Buffer` of any other length | throws `TypeError` |
+
+Deriving a key from the same string always gives the same key, so every instance that reads the same environment variable can verify every other instance's tokens.
+
+### `keys.pair(kind?)`
+
+```ts
+const { privateKey, publicKey } = await keys.pair()        // Ed25519
+const { privateKey, publicKey } = await keys.pair('pq')    // ML-DSA-65, Node ≥ 24.7
+```
+
+### `keys.publicOf(privateKey)`
+
+Recomputes the public key from a private key. You only need to store the private key.
+
+### `keys.export(key)` / `keys.import(string)`
+
+```ts
+const str = keys.export(privateKey)   // "sgl_ed_sk_…"
+const key = keys.import(str)
+```
+
+| Prefix | Key | Bytes |
+|---|---|---|
+| `sgl_sk_` | secret | 32 |
+| `sgl_ed_sk_` | Ed25519 private | 32 |
+| `sgl_ed_pk_` | Ed25519 public | 32 |
+| `sgl_pq_sk_` | ML-DSA-65 private (seed) | 32 |
+| `sgl_pq_pk_` | ML-DSA-65 public | 1952 |
+
+The body after the prefix is base64url. `import` checks the prefix and the length and throws `TypeError('Unknown key format')` or `TypeError('Invalid … key length')` when they do not match. The prefix makes leaked keys easy to recognize in logs and in secret scanners.
+
+Store exported keys in a secret manager or an environment variable. Never commit them.
