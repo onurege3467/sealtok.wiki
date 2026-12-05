@@ -3,7 +3,7 @@
 **Fast, minimal, post-quantum ready tokens for Node.js.** Tokens are encrypted (AES-256-GCM) or signed (Ed25519 or ML-DSA-65). The package has no runtime dependencies and is a modern alternative to JWT.
 
 ```ts
-import { sign, verify, keys } from 'sigil'
+import { sign, verify, keys } from 'sealtok'
 
 const key = keys.secret(process.env.SIGIL_SECRET!)
 const token = await sign({ userId: 42 }, key, { expiresIn: '15m' })
@@ -33,5 +33,7 @@ const { userId } = await verify(token, key)
 - `verify` returns your payload. Pass `complete: true` to get every claim and the header.
 - Every error extends `SigilError` and has a stable `code`.
 - Revocation works with memory, SQLite or Redis, by token, user, session or a composite key.
+
+Install with `npm install sealtok` (the package name; the library is called sigil).
 
 Requirements: Node.js ≥ 20 (≥ 24.7 for ML-DSA-65). The package ships as ESM and CommonJS.

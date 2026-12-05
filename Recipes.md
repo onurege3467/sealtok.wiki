@@ -3,7 +3,7 @@
 ### Express middleware
 
 ```ts
-import { verify, keys, SigilError } from 'sigil'
+import { verify, keys, SigilError } from 'sealtok'
 
 const key = keys.secret(process.env.SIGIL_SECRET!)
 
@@ -45,7 +45,7 @@ await verify(token, pub, { issuer: 'auth' })
 ### Key rotation
 
 ```ts
-import { verify, keys, InvalidTokenError } from 'sigil'
+import { verify, keys, InvalidTokenError } from 'sealtok'
 
 const current = keys.secret(process.env.SIGIL_SECRET!)
 const previous = process.env.SIGIL_SECRET_OLD ? keys.secret(process.env.SIGIL_SECRET_OLD) : null

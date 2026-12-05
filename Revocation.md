@@ -3,7 +3,7 @@
 A token is valid until it expires. Revocation lets you reject one earlier, for example on logout, after a password change, or when a device is stolen.
 
 ```ts
-import { MemoryStore, RevocationManager } from 'sigil'
+import { MemoryStore, RevocationManager } from 'sealtok'
 
 const store = new MemoryStore()
 const revocation = new RevocationManager({ store })

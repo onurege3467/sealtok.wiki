@@ -14,7 +14,7 @@ Every error extends `SigilError`, which has a stable `code`.
 `keys.*`, `sign` and `verify` throw a plain `TypeError` when they are called with a key of the wrong type or with invalid input such as a short secret.
 
 ```ts
-import { SigilError, TokenExpiredError } from 'sigil'
+import { SigilError, TokenExpiredError } from 'sealtok'
 
 try {
   const data = await verify(token, key)
