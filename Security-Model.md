@@ -1,6 +1,6 @@
 # Security model
 
-What sigil guarantees:
+What sealtok guarantees:
 
 - **Authenticity.** Nobody without the key can create a token that `verify` accepts or change one byte of an existing token.
 - **Confidentiality** of encrypted tokens. Nobody without the secret can read their payload.

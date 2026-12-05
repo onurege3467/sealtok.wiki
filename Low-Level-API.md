@@ -49,9 +49,9 @@ const { privateKey } = await keys.pair()
 privateKey.bytes          // Buffer that Ed25519.sign accepts
 
 const raw = await Ed25519.generateKeyPair()
-const pk = keys.import('sgl_ed_sk_' + raw.privateKey.toString('base64url'))
+const pk = keys.import('stk_ed_sk_' + raw.privateKey.toString('base64url'))
 ```
 
 ## `VERSION`
 
-The package version as a string (`'1.0.0'`).
+The package version as a string (`'1.0.1'`).

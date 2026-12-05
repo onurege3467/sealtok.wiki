@@ -3,9 +3,9 @@
 ### Express middleware
 
 ```ts
-import { verify, keys, SigilError } from 'sealtok'
+import { verify, keys, SealtokError } from 'sealtok'
 
-const key = keys.secret(process.env.SIGIL_SECRET!)
+const key = keys.secret(process.env.SEALTOK_SECRET!)
 
 export async function auth(req, res, next) {
   const token = req.headers.authorization?.replace(/^Bearer /, '')
@@ -14,7 +14,7 @@ export async function auth(req, res, next) {
     req.user = await verify(token, key, { audience: 'api', clockTolerance: 5 })
     next()
   } catch (err) {
-    if (err instanceof SigilError) return res.sendStatus(401)
+    if (err instanceof SealtokError) return res.sendStatus(401)
     next(err)
   }
 }
@@ -34,11 +34,11 @@ await verify(refresh, key, { audience: 'refresh', revocationStore: store })
 
 ```ts
 // auth service: the only holder of the private key
-const priv = keys.import(process.env.SIGIL_PRIVATE_KEY!)
+const priv = keys.import(process.env.SEALTOK_PRIVATE_KEY!)
 const token = await sign({ uid }, priv, { issuer: 'auth' })
 
 // any other service: holds only the public key
-const pub = keys.import(process.env.SIGIL_PUBLIC_KEY!)
+const pub = keys.import(process.env.SEALTOK_PUBLIC_KEY!)
 await verify(token, pub, { issuer: 'auth' })
 ```
 
@@ -47,8 +47,8 @@ await verify(token, pub, { issuer: 'auth' })
 ```ts
 import { verify, keys, InvalidTokenError } from 'sealtok'
 
-const current = keys.secret(process.env.SIGIL_SECRET!)
-const previous = process.env.SIGIL_SECRET_OLD ? keys.secret(process.env.SIGIL_SECRET_OLD) : null
+const current = keys.secret(process.env.SEALTOK_SECRET!)
+const previous = process.env.SEALTOK_SECRET_OLD ? keys.secret(process.env.SEALTOK_SECRET_OLD) : null
 
 async function verifyAny(token: string) {
   try { return await verify(token, current) }

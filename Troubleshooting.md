@@ -15,7 +15,7 @@ A `Buffer` passed to `keys.secret` must be exactly 32 bytes. Use a string to der
 You passed the wrong half of a key pair, a raw string, or `undefined`. Sign with `privateKey` and verify with `publicKey`. Convert strings with `keys.secret()` or `keys.import()` first.
 
 ### `Unknown key format` / `Invalid ed25519 public key length`
-The string passed to `keys.import` was not produced by `keys.export`, or it was cut off (for example by a shell, YAML or `.env` quoting). Check that it starts with `sgl_` and has its full length.
+The string passed to `keys.import` was not produced by `keys.export`, or it was cut off (for example by a shell, YAML or `.env` quoting). Check that it starts with `stk_` and has its full length.
 
 ### `AlgorithmMismatchError: expected v1.local, received v1.public`
 The key type does not match the token: a secret key on a signed token, or an Ed25519 key on an ML-DSA token. Use the same kind of key that created the token.

@@ -1,6 +1,6 @@
 # Token format
 
-This page describes the bytes of a sigil token. You do not need it to use the library. It is for auditors, for people writing another implementation, and for debugging.
+This page describes the bytes of a sealtok token. You do not need it to use the library. It is for auditors, for people writing another implementation, and for debugging.
 
 ## Overall shape
 

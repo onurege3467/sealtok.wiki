@@ -1,6 +1,6 @@
 # Errors
 
-Every error extends `SigilError`, which has a stable `code`.
+Every error extends `SealtokError`, which has a stable `code`.
 
 | Class | `code` | When | Extra fields |
 |---|---|---|---|
@@ -14,13 +14,13 @@ Every error extends `SigilError`, which has a stable `code`.
 `keys.*`, `sign` and `verify` throw a plain `TypeError` when they are called with a key of the wrong type or with invalid input such as a short secret.
 
 ```ts
-import { SigilError, TokenExpiredError } from 'sealtok'
+import { SealtokError, TokenExpiredError } from 'sealtok'
 
 try {
   const data = await verify(token, key)
 } catch (err) {
   if (err instanceof TokenExpiredError) return res.status(401).json({ error: 'expired', at: err.expiredAt })
-  if (err instanceof SigilError) return res.status(401).json({ error: err.code })
+  if (err instanceof SealtokError) return res.status(401).json({ error: err.code })
   throw err   // a bug, not a bad token
 }
 ```

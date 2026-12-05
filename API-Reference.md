@@ -20,7 +20,7 @@ new RevocationManager({ store, identifierConfig?, debug? })
 createRevocationManager(store, options?)
 
 // Errors
-SigilError, InvalidTokenError, InvalidSignatureError, AlgorithmMismatchError,
+SealtokError, InvalidTokenError, InvalidSignatureError, AlgorithmMismatchError,
 TokenExpiredError, TokenNotBeforeError, TokenRevokedError
 
 // Types

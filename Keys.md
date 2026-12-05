@@ -6,14 +6,14 @@ Keys are frozen objects whose type is fixed when they are created. A `PublicKey`
 
 ```ts
 keys.secret()                                // random 32 bytes
-keys.secret(process.env.SIGIL_SECRET!)       // string of at least 32 characters, stretched with HKDF-SHA256
+keys.secret(process.env.SEALTOK_SECRET!)       // string of at least 32 characters, stretched with HKDF-SHA256
 keys.secret(crypto.randomBytes(32))          // raw Buffer, exactly 32 bytes
 ```
 
 | Input | Result |
 |---|---|
 | none | 32 random bytes from `crypto.randomBytes` |
-| `string` of 32+ characters | `HKDF-SHA256(ikm = string, salt = empty, info = "sigil/v1/secret", 32 bytes)` |
+| `string` of 32+ characters | `HKDF-SHA256(ikm = string, salt = empty, info = "sealtok/v1/secret", 32 bytes)` |
 | `string` of fewer than 32 characters | throws `TypeError` |
 | `Buffer` of exactly 32 bytes | copied as is |
 | `Buffer` of any other length | throws `TypeError` |
@@ -34,17 +34,17 @@ Recomputes the public key from a private key. You only need to store the private
 ### `keys.export(key)` / `keys.import(string)`
 
 ```ts
-const str = keys.export(privateKey)   // "sgl_ed_sk_…"
+const str = keys.export(privateKey)   // "stk_ed_sk_…"
 const key = keys.import(str)
 ```
 
 | Prefix | Key | Bytes |
 |---|---|---|
-| `sgl_sk_` | secret | 32 |
-| `sgl_ed_sk_` | Ed25519 private | 32 |
-| `sgl_ed_pk_` | Ed25519 public | 32 |
-| `sgl_pq_sk_` | ML-DSA-65 private (seed) | 32 |
-| `sgl_pq_pk_` | ML-DSA-65 public | 1952 |
+| `stk_sk_` | secret | 32 |
+| `stk_ed_sk_` | Ed25519 private | 32 |
+| `stk_ed_pk_` | Ed25519 public | 32 |
+| `stk_pq_sk_` | ML-DSA-65 private (seed) | 32 |
+| `stk_pq_pk_` | ML-DSA-65 public | 1952 |
 
 The body after the prefix is base64url. `import` checks the prefix and the length and throws `TypeError('Unknown key format')` or `TypeError('Invalid … key length')` when they do not match. The prefix makes leaked keys easy to recognize in logs and in secret scanners.
 
