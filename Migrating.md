@@ -1,5 +1,18 @@
 # Migrating
 
+### From sealtok 1.x to 2.0
+
+Tokens are unchanged: 2.0 reads every 1.x token and 1.x reads 2.0 tokens. Check these four things:
+
+| 1.x | 2.0 |
+|---|---|
+| A number in `expiresIn`, `notBefore` or `maxAge` meant **milliseconds** | It means **seconds**, as in JWT. `expiresIn: 3600000` now means 41 days: write `3600` or `'1h'`. Strings like `'15m'` are unchanged. |
+| A wrong secret threw `InvalidTokenError` (`INVALID_TOKEN`) | It throws `InvalidSignatureError` (`INVALID_SIGNATURE`), the same as a wrong public key |
+| `performance.useBufferPool`, `performance.cacheValidations` | Removed (they had no effect since 1.1) |
+| A custom `RevocationStore` subclass | Gets a default `consume()`; override it with an atomic version if your store is shared between processes |
+
+New in 2.0: [key lists for rotation](Recipes#key-rotation), [sessions with refresh tokens](Sessions), [`sealtok/web`](Edge) for the edge, and [framework middleware](Frameworks).
+
 ### From sealtok 1.1 to 1.2
 
 - `sign` refuses a token longer than `maxTokenLength` (256 KB, the same default as `verify`). Before, it made tokens that `verify` then rejected.

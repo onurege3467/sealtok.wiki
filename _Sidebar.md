@@ -8,6 +8,8 @@
 - [Inspecting](Inspecting)
 - [Errors](Errors)
 - [Frameworks](Frameworks)
+- [Sessions and refresh tokens](Sessions)
+- [Edge and browsers](Edge)
 
 **Revocation**
 - [Revocation](Revocation)

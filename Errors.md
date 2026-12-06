@@ -4,8 +4,9 @@ Every error extends `SealtokError`, which has a stable `code`.
 
 | Class | `code` | When | Extra fields |
 |---|---|---|---|
-| `InvalidTokenError` | `INVALID_TOKEN` | Malformed token, wrong secret, tampered ciphertext, header mismatch, wrong `iss`/`aud`, missing `exp` | |
-| `InvalidSignatureError` | `INVALID_SIGNATURE` | The signature does not match the public key | |
+| `InvalidTokenError` | `INVALID_TOKEN` | Malformed token, header mismatch, wrong `iss`/`aud`, missing `exp` | |
+| `InvalidSignatureError` | `INVALID_SIGNATURE` | Wrong key: the signature does not match the public key, or the secret cannot open the token (wrong secret or tampered ciphertext) | |
+| `TokenReusedError` | `TOKEN_REUSED` | A spent refresh token was used again; the session is now revoked | `sessionId` |
 | `AlgorithmMismatchError` | `ALGORITHM_MISMATCH` | The token's algorithm does not belong to the key type | |
 | `TokenExpiredError` | `TOKEN_EXPIRED` | `exp` + `clockTolerance` has passed, or `maxAge` has been exceeded | `expiredAt: Date` |
 | `TokenNotBeforeError` | `TOKEN_NOT_BEFORE` | `nbf` − `clockTolerance` is still in the future | `notBefore: Date` |
