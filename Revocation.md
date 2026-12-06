@@ -22,14 +22,17 @@ await verify(token, key, { revocationStore: store })   // throws TokenRevokedErr
 
 | Method | Revokes | Needs |
 |---|---|---|
-| `revokeToken(token, reason?)` | that one token | a `jti` claim |
-| `revokeTokenFlexible(token, identifierConfig?, reason?)` | token, user, session or composite key, whichever the token yields | any identifier |
-| `revokeUser(userId, reason?)` | every token of that user, including ones issued later | |
+| `revokeToken(token, reason?, verifyOptions?)` | that one token | a `jti` claim |
+| `revokeTokenFlexible(token, identifierConfig?, reason?, verifyOptions?)` | token, user, session or composite key, whichever the token yields | any identifier |
+| `revokeUser(userId, reason?)` | every token of that user issued up to now; tokens issued later stay valid | |
+| `unrevokeUser(userId)` | undoes `revokeUser` | |
 | `revokeSession(sessionId, reason?)` | every token of that session | |
 
-Other methods: `isRevoked(jti)`, `isUserRevoked(userId)`, `isSessionRevoked(sessionId)`, `getRevokedTokensForUser(userId)`, `checkRevoked(decodedToken)`, `cleanup()`, `startAutoCleanup(ms?)`, `stopAutoCleanup()`, `disconnect()`, `getStore()`, `extractIdentifiers(payload, config?)`. `createRevocationManager(store, options?)` is a shortcut for the constructor.
+Other methods: `isRevoked(jti)`, `isUserRevoked(userId, iat?)`, `isSessionRevoked(sessionId)`, `getRevokedTokensForUser(userId)`, `checkRevoked(decodedToken)`, `cleanup()`, `startAutoCleanup(ms?)`, `stopAutoCleanup()`, `disconnect()`, `getStore()`, `extractIdentifiers(payload, config?)`. `createRevocationManager(store, options?)` is a shortcut for the constructor.
 
-> **Revoke tokens you have verified.** Passed a string, `revokeToken` and `revokeTokenFlexible` decode the token without checking its signature. If a client can send any string to your logout endpoint, it can choose which jti, user or session is revoked. Call `verify(token, key, { complete: true })` first and pass the result.
+> **Only verified tokens are revoked.** Pass the result of `verify(token, key, { complete: true })`, or a string plus verify options (`{ secret }` or `{ publicKey }`), which is verified first. A string without options throws, so a client cannot choose which jti, user or session is revoked by sending a forged token to your logout endpoint.
+
+`revokeUser` records the time it was called and rejects tokens whose `iat` is not later than that, so a user who logs in again gets working tokens. Tokens without `iat` are always rejected while the revocation stands. `verify` checks the jti, user, session and composite revocations at the same time.
 
 ### Stores
 

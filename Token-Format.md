@@ -78,6 +78,12 @@ After the inner header, a sequence of tag-length-value records ending with an en
 [marker: 1 byte] [length: uint16 big-endian] [value: length bytes] … [0x00]
 ```
 
+A value of 65,535 bytes or more uses an escape: the length field is `0xFFFF` and a `uint32` big-endian length follows.
+
+```
+[marker] [0xFFFF] [length: uint32 big-endian] [value]
+```
+
 | Marker | Claim | Value |
 |---|---|---|
 | `0x01` | iss | UTF-8 |
@@ -90,7 +96,7 @@ After the inner header, a sequence of tag-length-value records ending with an en
 | `0x08` | data | UTF-8 JSON |
 | `0x00` | end | none |
 
-Because the length field is 16 bits, **each value is at most 65,535 bytes**. A larger payload makes `sign` throw a `RangeError`; use the `protobuf` format for it. The decoder checks every length against the remaining buffer and always advances, so it finishes in linear time.
+Since 1.1 there is no 64 KB limit per value. Tokens with values under 65,535 bytes are encoded exactly as in 1.0. The decoder checks every length against the remaining buffer and always advances, so it finishes in linear time.
 
 ### `protobuf` (format `0x02`)
 
@@ -130,3 +136,5 @@ Varints are decoded as unsigned and capped at 5 bytes. Every length is checked a
 ```
 
 Run `inspect(token).raw` or decode part 1 with `Buffer.from(part, 'base64url')` to look at a real token.
+
+The decoder checks every field length, varint and tag against the remaining buffer and rejects a truncated or malformed body.

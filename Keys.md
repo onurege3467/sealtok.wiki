@@ -1,12 +1,12 @@
 # Keys
 
-Keys are frozen objects whose type is fixed when they are created. A `PublicKey` cannot be passed to `sign`. A `PrivateKey` cannot be passed to `verify`. A `SecretKey` cannot verify a signed token. These mistakes are caught by the TypeScript types and checked again at runtime.
+Keys are frozen objects whose type is fixed when they are created. Their bytes are held privately: `key.bytes` returns a copy, so changing it never changes the key. A `PublicKey` cannot be passed to `sign`. A `PrivateKey` cannot be passed to `verify`. A `SecretKey` cannot verify a signed token. These mistakes are caught by the TypeScript types and checked again at runtime.
 
 ### `keys.secret(from?)`
 
 ```ts
 keys.secret()                                // random 32 bytes
-keys.secret(process.env.SEALTOK_SECRET!)       // string of at least 32 characters, stretched with HKDF-SHA256
+keys.secret(process.env.SEALTOK_SECRET!)       // high-entropy string of at least 32 characters, expanded with HKDF-SHA256
 keys.secret(crypto.randomBytes(32))          // raw Buffer, exactly 32 bytes
 ```
 
@@ -19,6 +19,16 @@ keys.secret(crypto.randomBytes(32))          // raw Buffer, exactly 32 bytes
 | `Buffer` of any other length | throws `TypeError` |
 
 Deriving a key from the same string always gives the same key, so every instance that reads the same environment variable can verify every other instance's tokens.
+
+HKDF does not slow down guessing. Use a string for random secrets (for example `openssl rand -base64 32`), never for something a person chose. For that, use `keys.fromPassword`.
+
+### `keys.fromPassword(password, salt, options?)`
+
+```ts
+const key = await keys.fromPassword(password, process.env.APP_SALT!)   // scrypt, N=2^17, r=8, p=1
+```
+
+Derives a secret key with scrypt, which is memory-hard (about 128 MB per call with the defaults). The password is NFKC-normalized first. The salt is not secret, but it must be at least 16 bytes, unique to your application and stored, since the same password and salt always give the same key. `options` takes `{ N, r, p }`. Derive the key once at startup and reuse it: `sign` and `verify` cost nothing extra.
 
 ### `keys.pair(kind?)`
 

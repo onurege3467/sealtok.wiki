@@ -17,7 +17,7 @@ const derived = await AES256GCM.deriveKey(password, salt, iterations = 600_000) 
 
 - The key must be exactly 32 bytes.
 - A fresh random IV is used for every call. Never reuse the output of one call as input to another.
-- `deriveKey` is for passwords typed by people. For secrets read from the environment, `keys.secret(string)` (HKDF) is enough and much faster.
+- `deriveKey` is for passwords typed by people. For a token key from a password, prefer `keys.fromPassword` (scrypt). For random secrets read from the environment, `keys.secret(string)` (HKDF) is enough.
 
 ## Ed25519
 
@@ -54,4 +54,4 @@ const pk = keys.import('stk_ed_sk_' + raw.privateKey.toString('base64url'))
 
 ## `VERSION`
 
-The package version as a string (`'1.0.1'`).
+The package version as a string (`'1.1.0'`).

@@ -1,5 +1,13 @@
 # Migrating
 
+### From sealtok 1.0 to 1.1
+
+- `revokeToken(string)` and `revokeTokenFlexible(string)` now verify the token. Pass `verify(t, key, { complete: true })` or verify options as the last argument.
+- `revokeUser` only rejects tokens issued up to that moment, and `unrevokeUser` undoes it. With Redis, delete the old `{prefix}user:revoked` set.
+- Custom stores must implement `unrevokeUser` and take `iat` in `isUserRevoked`.
+- For keys from passwords, switch to `keys.fromPassword`. `keys.secret(string)` is unchanged, so existing tokens stay valid.
+- `useBufferPool` and `cacheValidations` did nothing and are deprecated.
+
 ### From `webtoken`
 
 `webtoken` has been withdrawn from npm and `sealtok` replaces it. Reissue tokens after you switch: compatibility with tokens issued by `webtoken` is not guaranteed.

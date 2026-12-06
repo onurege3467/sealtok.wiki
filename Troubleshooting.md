@@ -40,11 +40,8 @@ The token has no `exp`. Tokens from `sign` always have one; this happens with to
 ### `TokenNotBeforeError`
 `notBefore` is relative to now: `'5m'` means the token is valid from five minutes from now.
 
-### `RangeError: The value of "value" is out of range … <= 65535`
-The JSON-encoded payload is larger than 64 KB, the limit of the `binary` format. Use `format: 'protobuf'` or, better, put less in the token.
-
-### `Failed to decode token for revocation: Cannot decode encrypted tokens without the decryption key`
-`revokeToken(string)` cannot read an encrypted token. Verify it first and pass the result: `revokeToken(await verify(t, key, { complete: true }))`.
+### `revokeToken(string) needs verify options`
+Since 1.1, a string token is verified before it is revoked. Pass the result of `verify(t, key, { complete: true })`, or the options: `revokeToken(t, 'logout', { secret: key })`.
 
 ### `Cannot revoke token without jti`
 `revokeToken` needs a `jti` claim. Issue tokens with `sign(…, { jti: () => crypto.randomUUID() })`, or revoke by user or session instead.

@@ -8,7 +8,7 @@ What sealtok guarantees:
 - **No key material in tokens.** Keys never travel inside a token.
 - **Bounded work on untrusted input.** Oversized tokens (> 256 KB by default) are rejected before decoding, and decoders never loop or recurse without bound.
 - **Strict time claims.** Tokens without `exp` are rejected by default.
-- **Key hygiene.** String secrets must be at least 32 characters and are stretched with HKDF-SHA256. Keys are frozen objects.
+- **Key hygiene.** String secrets must be at least 32 characters and are expanded with HKDF-SHA256; passwords go through `keys.fromPassword` (scrypt). Keys are frozen objects and their bytes cannot be changed from outside.
 
 What it does not do:
 

@@ -47,7 +47,7 @@ It keeps four structures:
 
 - revoked tokens by `jti`, with their `exp`
 - the jtis revoked for each user (used by `getRevokedTokensForUser`)
-- revoked users, kept in a separate set; a jti value can never mark a whole user
+- revoked users with the time of revocation, kept apart from per-token state; a jti value can never mark a whole user
 - revoked sessions and composite keys
 
 Everything is lost when the process exits. In a cluster, each instance has its own state, so a token revoked on one instance is still accepted by the others. Use Redis there.
@@ -70,7 +70,7 @@ The store creates its tables the first time it is used:
 
 Every query uses bound parameters, so identifiers cannot inject SQL. Cleanup deletes token rows whose `exp` is more than `expiryGraceSeconds` in the past.
 
-Revoked users and sessions are never deleted automatically. Delete those rows yourself once nothing valid can still carry them.
+`revoked_users.revoked_at` is compared with each token's `iat`; `unrevokeUser` deletes the row. Revoked users and sessions are never deleted automatically. Delete those rows yourself once nothing valid can still carry them.
 
 ## RedisStore
 
@@ -84,13 +84,13 @@ new RedisStore({ client: existingIoredisClient })
 |---|---|---|
 | `{prefix}jti:{jti}` | string (JSON) | `exp + expiryGraceSeconds − now` |
 | `{prefix}user:{userId}` | set of jtis | same as the token |
-| `{prefix}user:revoked` | set of user IDs | none (permanent) |
+| `{prefix}userrev:{userId}` | revocation time (unix seconds) | `sessionRevocationTtl` |
 | `{prefix}session:{sessionId}` | string | the token's TTL, or `sessionRevocationTtl` for `revokeSession` |
 | `{prefix}composite:{key}` | hash | `exp + expiryGraceSeconds − now` |
 
-Identifiers are inserted into key names as they are. The permanent set `{prefix}user:revoked` shares its name pattern with per-user sets, so do not use `revoked` as a user ID. Keep user and session IDs free of `:` and `*`, or use a prefix of your own, so that IDs from different namespaces cannot collide.
+Identifiers are inserted into key names as they are. Keep user and session IDs free of `:` and `*`, or use a prefix of your own, so that IDs from different namespaces cannot collide.
 
-`{prefix}user:revoked` has no TTL, so user-wide revocation is permanent and the set only grows. Remove entries with `SREM` when you want to unblock a user.
+A user-wide revocation lasts `sessionRevocationTtl` seconds, so set it to at least your longest token lifetime. `unrevokeUser` removes it earlier. 1.0 kept revoked users in a permanent set `{prefix}user:revoked`; 1.1 no longer reads it, so delete that key after upgrading.
 
 ## Shutting down
 
@@ -102,4 +102,4 @@ If you skip this, the cleanup timer and open connections can keep Node.js runnin
 
 ## Writing your own store
 
-Extend the abstract `RevocationStore` and implement `revoke`, `isRevoked`, `revokeAllForUser`, `isUserRevoked`, `revokeSession`, `isSessionRevoked`, `getRevokedTokensForUser`, `revokeByCompositeKey`, `isCompositeKeyRevoked`, `cleanup` and `disconnect`. Use `this.cutoff()` (now − `expiryGraceSeconds`) as the expiry boundary, and keep user-wide state apart from per-token state.
+Extend the abstract `RevocationStore` and implement `revoke`, `isRevoked`, `revokeAllForUser`, `isUserRevoked(userId, iat?)`, `unrevokeUser`, `revokeSession`, `isSessionRevoked`, `getRevokedTokensForUser`, `revokeByCompositeKey`, `isCompositeKeyRevoked`, `cleanup` and `disconnect`. Use `this.cutoff()` (now − `expiryGraceSeconds`) as the expiry boundary, and keep user-wide state apart from per-token state.

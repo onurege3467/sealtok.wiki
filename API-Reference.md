@@ -9,6 +9,7 @@ inspect<T>(token: string): DecodedToken<T>
 
 // Keys
 keys.secret(from?: string | Buffer): SecretKey
+keys.fromPassword(password: string, salt: string | Buffer, options?: { N?, r?, p? }): Promise<SecretKey>
 keys.pair(kind?: 'ed25519' | 'pq'): Promise<{ privateKey: PrivateKey; publicKey: PublicKey }>
 keys.publicOf(key: PrivateKey): PublicKey
 keys.export(key: AnyKey): string
@@ -30,7 +31,7 @@ IdentifierConfig, CompositeKeyConfig, RevocationStore
 
 // Low-level primitives
 AES256GCM, Ed25519, MLDSA65
-VERSION   // '1.0.0'
+VERSION   // '1.1.0'
 ```
 
 The [wiki](Home) documents each of these in full.
