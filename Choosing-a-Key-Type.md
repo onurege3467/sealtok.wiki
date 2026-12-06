@@ -8,7 +8,7 @@
 | Payload hidden      | ✅ encrypted | ❌ readable by anyone | ❌ readable by anyone |
 | Quantum-safe        | ✅ | ❌ | ✅ |
 | Token size (sample payload) | ~245 chars | ~295 chars | ~4.6 KB |
-| Verify ops/s (Node 26, 1 core) | ~94k | ~27k | ~13k |
+| Verify ops/s (Node 26; one core → 64 in flight) | ~260k | ~27k → ~100k | ~14k → ~48k |
 | Node.js             | ≥ 20 | ≥ 20 | ≥ 24.7 |
 
 How to pick:
