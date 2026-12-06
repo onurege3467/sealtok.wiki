@@ -14,6 +14,7 @@ keys.pair(kind?: 'ed25519' | 'pq'): Promise<{ privateKey: PrivateKey; publicKey:
 keys.publicOf(key: PrivateKey): PublicKey
 keys.export(key: AnyKey): string
 keys.import(str: string): AnyKey
+configure(options: { threads?: boolean }): void   // threads: true by default
 
 // Revocation
 new MemoryStore(config?) / new SQLiteStore(config?) / new RedisStore(config?)

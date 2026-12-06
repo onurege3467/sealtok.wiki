@@ -6,6 +6,7 @@
 - In `MemoryStore` and `SQLiteStore`, `revokeUser` and `revokeSession` now expire after `sessionRevocationTtl` (30 days), as they already did in Redis.
 - `RedisStore.disconnect()` no longer closes a client you passed in.
 - `audience` values containing `\0` are refused.
+- Ed25519 and ML-DSA-65 run on the thread pool by default. `configure({ threads: false })` restores 1.1's behavior.
 
 ### From sealtok 1.0 to 1.1
 
