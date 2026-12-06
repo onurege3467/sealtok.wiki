@@ -7,6 +7,7 @@
 - [Verifying](Verifying)
 - [Inspecting](Inspecting)
 - [Errors](Errors)
+- [Frameworks](Frameworks)
 
 **Revocation**
 - [Revocation](Revocation)
