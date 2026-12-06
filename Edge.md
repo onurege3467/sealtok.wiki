@@ -14,6 +14,7 @@ Differences from the Node entry:
 - Key functions are async (`await keys.secret(str)`, `await keys.import(str)`), because WebCrypto is.
 - Secret keys and Ed25519 only. ML-DSA-65 needs the Node entry.
 - Binary format only (the default). Revocation stores and sessions stay on Node.
+- **No revocation check.** `sealtok/web` verifies signature and claims only, so a token revoked on Node (logout, reuse, `revokeAllForUser`) still passes at the edge until it expires. Keep access tokens short (`accessTtl` is 15 minutes by default), or check revocation with a Node service behind the edge.
 
 The same middleware works on the edge, with the same options as [`sealtok/middleware`](Frameworks):
 

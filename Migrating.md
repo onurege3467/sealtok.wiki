@@ -2,7 +2,7 @@
 
 ### From sealtok 1.x to 2.0
 
-Tokens are unchanged: 2.0 reads every 1.x token and 1.x reads 2.0 tokens. Check these four things:
+Tokens are unchanged: 2.0 reads every 1.x token and 1.x reads 2.0 tokens. Check these changes:
 
 | 1.x | 2.0 |
 |---|---|
@@ -12,7 +12,16 @@ Tokens are unchanged: 2.0 reads every 1.x token and 1.x reads 2.0 tokens. Check 
 | `performance.useBufferPool`, `performance.cacheValidations` | Removed (they had no effect since 1.1) |
 | `import { AES256GCM, Ed25519, MLDSA65 } from 'sealtok'` | `from 'sealtok/advanced'` |
 | Bad tokens and claim mismatches threw `InvalidTokenError` with code `INVALID_TOKEN` | Still `instanceof InvalidTokenError`, but now the subclasses `MalformedTokenError` (`MALFORMED_TOKEN`) and `ClaimError` (`INVALID_CLAIM`). Update checks on `err.code`. |
-| A custom `RevocationStore` subclass | Gets a default `consume()`; override it with an atomic version if your store is shared between processes |
+| A custom `RevocationStore` subclass | Gets a default `consume()` that is one-at-a-time inside one process. If several processes share your store, override `consume()` with an atomic check-and-mark (like SQLite's `INSERT OR IGNORE` or Redis `SET NX`), or two servers can both accept the same refresh token. |
+| A refresh token from `createSessions` passed to plain `verify` | Refused with `ClaimError` unless `audience` includes `'sealtok:refresh'` |
+
+If 1.x services verify tokens signed with the same key, a 1.x `verify` without `audience` does not know to refuse 2.0 refresh tokens. Roll out in this order:
+
+1. Give access tokens an audience everywhere they are issued: `createSessions({ audience: 'api' })`, and `sign(…, { audience: 'api' })` for tokens you sign yourself.
+2. Wait until every token issued without that audience has expired (your longest `expiresIn`), or replace those tokens.
+3. Only then make the 1.x verifiers require it: `verify(token, key, { audience: 'api' })`. Requiring it earlier rejects the older tokens.
+
+Also stop any 1.x process from running `cleanup()` on a SQLite database that 2.0 sessions use: 1.x cleanup can delete a session's logout marker early.
 
 New in 2.0: [key lists for rotation](Recipes#key-rotation), [public keys shared over HTTP](Sharing-Public-Keys), [sessions with refresh tokens](Sessions), [payload schemas](Verifying#checking-the-payload-shape) (Zod, Valibot, ArkType), [`sealtok/web`](Edge) with edge middleware, and [framework middleware](Frameworks).
 

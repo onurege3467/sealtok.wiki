@@ -20,7 +20,9 @@ await sessions.revoke(sessionId)                    // log this session out ever
 
 - **Each refresh token works once.** `refresh()` marks it used in the store with one atomic step (`INSERT OR IGNORE` in SQLite, `SET NX` in Redis), so two requests racing with the same token cannot both win.
 - **Reuse means theft.** If a spent refresh token comes back, `refresh()` throws `TokenReusedError` (`TOKEN_REUSED`) and revokes the whole session: the attacker and the real user are both logged out, and the user signs in again.
-- **Tokens cannot be swapped.** Refresh tokens carry their own audience, so one is never accepted as an access token, and the other way round.
+- **Tokens cannot be swapped.** Refresh tokens carry their own audience. `verify` and the middleware refuse them unless you ask for that audience, so a refresh token never works as an access token, and the other way round.
+- **Revoking a user ends their refreshes too.** `revokeAllForUser` (and composite revocations) are checked on refresh, not only on access tokens.
+- `sid` is managed for you: a payload with `sid`, `sessionId`, `session_id` or `session` is refused by `issue()`. `refreshTtl` may not exceed the store's `sessionRevocationTtl` (30 days by default), so a revoked session cannot outlive its marker.
 - Access tokens carry `sid`, so the normal revocation check (`verify(token, key, { revocationStore })`, or the middleware) also sees a revoked session.
 - `verifyKey` takes a key list for [rotation](Recipes#key-rotation). With an Ed25519 or ML-DSA key, the public key is used to verify by default.
 

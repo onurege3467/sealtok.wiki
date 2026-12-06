@@ -14,6 +14,7 @@ app.use(expressAuth(issuerKeys))
 
 - The set is cached for `ttl` seconds (default 300). Concurrent first requests share one fetch.
 - A token signed by a key not in the cache triggers one refetch, at most every `minRefresh` seconds (default 30), so a new key is picked up quickly while forged tokens cannot flood the endpoint.
-- If the endpoint is down, the last good set keeps working.
-- Only public keys are allowed in a set; `toKeySet` and `remoteKeys` both refuse anything else.
-- Options: `ttl`, `minRefresh`, `headers`, `fetch`. `sealtok/web` has the same `remoteKeys` (Ed25519 keys).
+- If the endpoint is down or slow (`timeout`, default 5 s), the last good set keeps working, and a failed request is not retried for `minRefresh` seconds. A healthy set is always refetched once `ttl` passes.
+- Only `https://` URLs, and redirects are refused, so nobody on the network can swap the keys. `allowInsecure: true` permits `http://` for local development only.
+- Only public keys are allowed in a set; `toKeySet` and `remoteKeys` both refuse anything else. Publishing an empty set (`toKeySet([])`) withdraws every key: nothing verifies until a new key appears.
+- Options: `ttl`, `minRefresh`, `timeout`, `headers`, `fetch`, `allowInsecure`. `sealtok/web` has the same `remoteKeys` (Ed25519 keys).
