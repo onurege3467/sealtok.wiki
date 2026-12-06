@@ -3,7 +3,7 @@
 `sign`/`verify` cover almost every use. The crypto primitives are also exported for advanced cases, such as encrypting a value that is not a token or interoperating with another system. They work on raw `Buffer`s and **do not** add expiry, an algorithm binding or a header. If you use them, you are responsible for those.
 
 ```ts
-import { AES256GCM, Ed25519, MLDSA65, VERSION } from 'sealtok'
+import { AES256GCM, Ed25519, MLDSA65 } from 'sealtok/advanced'
 ```
 
 ## AES256GCM

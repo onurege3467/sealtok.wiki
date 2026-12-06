@@ -8,10 +8,13 @@ Tokens are unchanged: 2.0 reads every 1.x token and 1.x reads 2.0 tokens. Check 
 |---|---|
 | A number in `expiresIn`, `notBefore` or `maxAge` meant **milliseconds** | It means **seconds**, as in JWT. `expiresIn: 3600000` now means 41 days: write `3600` or `'1h'`. Strings like `'15m'` are unchanged. |
 | A wrong secret threw `InvalidTokenError` (`INVALID_TOKEN`) | It throws `InvalidSignatureError` (`INVALID_SIGNATURE`), the same as a wrong public key |
+| `sign` added no `jti` unless you passed one | Every token gets a random UUID `jti`, so any token can be revoked. Pass `jti: false` for the old behaviour. |
 | `performance.useBufferPool`, `performance.cacheValidations` | Removed (they had no effect since 1.1) |
+| `import { AES256GCM, Ed25519, MLDSA65 } from 'sealtok'` | `from 'sealtok/advanced'` |
+| Bad tokens and claim mismatches threw `InvalidTokenError` with code `INVALID_TOKEN` | Still `instanceof InvalidTokenError`, but now the subclasses `MalformedTokenError` (`MALFORMED_TOKEN`) and `ClaimError` (`INVALID_CLAIM`). Update checks on `err.code`. |
 | A custom `RevocationStore` subclass | Gets a default `consume()`; override it with an atomic version if your store is shared between processes |
 
-New in 2.0: [key lists for rotation](Recipes#key-rotation), [sessions with refresh tokens](Sessions), [`sealtok/web`](Edge) for the edge, and [framework middleware](Frameworks).
+New in 2.0: [key lists for rotation](Recipes#key-rotation), [public keys shared over HTTP](Sharing-Public-Keys), [sessions with refresh tokens](Sessions), [payload schemas](Verifying#checking-the-payload-shape) (Zod, Valibot, ArkType), [`sealtok/web`](Edge) with edge middleware, and [framework middleware](Frameworks).
 
 ### From sealtok 1.1 to 1.2
 

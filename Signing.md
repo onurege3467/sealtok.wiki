@@ -13,7 +13,7 @@ const token = await sign(payload, key, options?)
 | `issuer` | `string` | none | Sets `iss`. |
 | `audience` | `string \| string[]` | none | Sets `aud`. Values must be non-empty and must not contain `\0`. |
 | `subject` | `string` | none | Sets `sub`. |
-| `jti` | `string \| () => string` | none | Sets the token ID. **Required if you want to revoke individual tokens.** |
+| `jti` | `string \| () => string \| false` | random UUID | Token ID, used to revoke a single token. `false` leaves it out (saves 39 bytes). |
 | `format` | `'binary' \| 'protobuf'` | `'binary'` | How claims are encoded. `binary` is the default and slightly smaller. Both carry payloads of any size up to `maxTokenLength`. |
 | `maxTokenLength` | `number` (chars) | `262144` | Refuse to create a longer token. Matches the `verify` default. |
 

@@ -9,6 +9,7 @@
 - [Errors](Errors)
 - [Frameworks](Frameworks)
 - [Sessions and refresh tokens](Sessions)
+- [Sharing public keys](Sharing-Public-Keys)
 - [Edge and browsers](Edge)
 
 **Revocation**

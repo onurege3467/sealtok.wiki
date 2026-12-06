@@ -34,3 +34,20 @@ full.payload   // { iss, sub, aud, exp, nbf, iat, jti, data }
 ```
 
 Encrypted tokens sealed with the legacy `v1.local` label are also accepted by a secret key; the encryption is identical.
+
+## Checking the payload shape
+
+Pass any [Standard Schema](https://standardschema.dev) (Zod, Valibot, ArkType and others). The payload is checked after the signature, and `verify` returns the schema's output type, with its defaults and transforms applied:
+
+```ts
+import { z } from 'zod'
+const User = z.object({ id: z.number(), role: z.enum(['admin', 'user']) })
+
+const user = await verify(token, key, { schema: User })   // typed as { id: number; role: 'admin' | 'user' }
+```
+
+A genuine token with the wrong shape throws `SchemaError` (`INVALID_PAYLOAD`) with an `issues` list. sealtok has no dependency on any schema library. The option also works in `sealtok/web` and the middleware (where it answers 401).
+
+`key` can also be a list of keys for rotation (see [Key rotation](Recipes#key-rotation)).
+
+Encrypted tokens sealed with the legacy `v1.local` label are also accepted by a secret key; the encryption is identical.
