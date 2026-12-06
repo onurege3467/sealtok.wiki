@@ -1,5 +1,12 @@
 # Migrating
 
+### From sealtok 1.1 to 1.2
+
+- `sign` refuses a token longer than `maxTokenLength` (256 KB, the same default as `verify`). Before, it made tokens that `verify` then rejected.
+- In `MemoryStore` and `SQLiteStore`, `revokeUser` and `revokeSession` now expire after `sessionRevocationTtl` (30 days), as they already did in Redis.
+- `RedisStore.disconnect()` no longer closes a client you passed in.
+- `audience` values containing `\0` are refused.
+
 ### From sealtok 1.0 to 1.1
 
 - `revokeToken(string)` and `revokeTokenFlexible(string)` now verify the token. Pass `verify(t, key, { complete: true })` or verify options as the last argument.

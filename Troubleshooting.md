@@ -50,7 +50,7 @@ Since 1.1, a string token is verified before it is revoked. Pass the result of `
 - Without `revocationStore` in the `verify` options, revocation is not checked.
 - `MemoryStore` is per process. In a cluster, use Redis.
 - `clockTolerance` is greater than `expiryGraceSeconds`. Raise the grace period.
-- Redis: the session revocation outlived `sessionRevocationTtl`.
+- The user or session revocation outlived `sessionRevocationTtl` (all stores since 1.2).
 - The identifier was not found. Check what `revocation.extractIdentifiers(inspect(token).payload)` returns, and set `userIdPath`/`sessionIdPath`.
 
 ### `better-sqlite3 is not installed`

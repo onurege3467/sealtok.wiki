@@ -55,13 +55,13 @@ Options shared by every store:
 | Option | Default | Effect |
 |---|---|---|
 | `expiryGraceSeconds` | `300` | A revocation is kept this long after the token's `exp`. **Set it to at least the largest `clockTolerance` you pass to `verify`**, or a revoked token is accepted again for a short time after it expires. |
-| `sessionRevocationTtl` | `2592000` (30 days) | How long `RedisStore.revokeSession` lasts. Make it at least your longest token lifetime. |
+| `sessionRevocationTtl` | `2592000` (30 days) | How long a `revokeUser` or `revokeSession` lasts in every store. Make it at least your longest token lifetime. |
 | `autoCleanupInterval` | `60000` ms | How often expired entries are pruned. `0` turns it off. |
 | `keyPrefix` | `'webtoken:revoke:'` | Redis key prefix. |
 | `identifierConfig` | default chain | How identifiers are read from tokens (see below). |
 | `debug` | `false` | Log store operations to the console. |
 
-Call `await store.disconnect()` on shutdown so SQLite and Redis connections and cleanup timers do not keep the process alive.
+Call `await store.disconnect()` on shutdown so SQLite and Redis connections and cleanup timers do not keep the process alive. A Redis client or SQLite connection you passed in yourself is left open.
 
 ### Where identifiers come from
 

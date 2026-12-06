@@ -8,7 +8,7 @@
 
 **Does it work in browsers, Deno or Bun?** It targets Node.js and uses `node:crypto`. Bun and Deno's Node compatibility layer may work but are not tested.
 
-**How large can a payload be?** With the default `binary` format, the JSON-encoded payload is limited to 65,535 bytes. With `format: 'protobuf'` the only limit is `maxTokenLength` on the verifying side (256 KB by default). Keep tokens small anyway: they travel with every request.
+**How large can a payload be?** In either format the finished token may be at most `maxTokenLength` characters (256 KB by default). `sign` and `verify` share that default, so every token `sign` creates verifies with default options; that leaves about 190 KB for encoded claims. Keep tokens small anyway: they travel with every request.
 
 **Do I need `protobufjs`?** No. The protobuf format has its own small built-in codec. The peer dependency entry is left over and will be removed.
 

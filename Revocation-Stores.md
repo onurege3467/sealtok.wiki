@@ -19,7 +19,7 @@ All three behave the same through `RevocationManager` and `verify(…, { revocat
 ```ts
 {
   expiryGraceSeconds: 300,        // keep revocations this long after the token's exp
-  sessionRevocationTtl: 2592000,  // Redis: how long revokeSession lasts (30 days)
+  sessionRevocationTtl: 2592000,  // how long revokeUser / revokeSession last, all stores (30 days)
   autoCleanupInterval: 60000,     // ms; 0 turns the timer off
   keyPrefix: 'webtoken:revoke:',  // Redis key prefix
   identifierConfig: { … },        // see Revocation
@@ -35,7 +35,7 @@ All three behave the same through `RevocationManager` and `verify(…, { revocat
 
 ### `sessionRevocationTtl`
 
-`MemoryStore` and `SQLiteStore` keep a revoked session until you clear it. Redis needs a TTL, and when it revokes a session it does not know how long that session's tokens live. It keeps the revocation for `sessionRevocationTtl` seconds. **Set it to at least your longest token lifetime**, for example the lifetime of your refresh tokens. Otherwise an old session's token can work again.
+A store does not know how long a user's or session's tokens live, so every store keeps a `revokeUser` or `revokeSession` for `sessionRevocationTtl` seconds. After that it no longer counts and `cleanup()` deletes it (since 1.2; before, `MemoryStore` and `SQLiteStore` kept them forever). **Set it to at least your longest token lifetime**, for example the lifetime of your refresh tokens. Otherwise an old session's token can work again.
 
 ## MemoryStore
 
@@ -95,11 +95,11 @@ A user-wide revocation lasts `sessionRevocationTtl` seconds, so set it to at lea
 ## Shutting down
 
 ```ts
-await store.disconnect()     // stops the cleanup timer and closes SQLite/Redis
+await store.disconnect()     // stops the cleanup timer and closes SQLite/Redis connections the store opened itself
 ```
 
 If you skip this, the cleanup timer and open connections can keep Node.js running.
 
 ## Writing your own store
 
-Extend the abstract `RevocationStore` and implement `revoke`, `isRevoked`, `revokeAllForUser`, `isUserRevoked(userId, iat?)`, `unrevokeUser`, `revokeSession`, `isSessionRevoked`, `getRevokedTokensForUser`, `revokeByCompositeKey`, `isCompositeKeyRevoked`, `cleanup` and `disconnect`. Use `this.cutoff()` (now − `expiryGraceSeconds`) as the expiry boundary, and keep user-wide state apart from per-token state.
+Extend the abstract `RevocationStore` and implement `revoke`, `isRevoked`, `revokeAllForUser`, `isUserRevoked(userId, iat?)`, `unrevokeUser`, `revokeSession`, `isSessionRevoked`, `getRevokedTokensForUser`, `revokeByCompositeKey`, `isCompositeKeyRevoked`, `cleanup` and `disconnect`. Use `this.cutoff()` (now − `expiryGraceSeconds`) as the token expiry boundary and `this.ttlCutoff()` (now − `sessionRevocationTtl`) for user and session revocations, and keep user-wide state apart from per-token state.
