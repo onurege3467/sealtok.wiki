@@ -59,4 +59,4 @@ app.get('/', expressAuth(key, { optional: true }), (req, res) => res.render('hom
 export const GET = withAuth(key, async (req, auth, { params }) => Response.json({ id: (await params).id, by: auth }))
 ```
 
-Next.js middleware (`middleware.ts`) runs on the Edge runtime, which has no `node:crypto`. Check tokens in route handlers or server actions (Node.js runtime) instead.
+sealtok needs `node:crypto`, so it does not run on the Edge runtime. In Next.js, check tokens in route handlers and server actions, or set `export const config = { runtime: 'nodejs' }` in `middleware.ts` (Next.js 15.5 and later).
