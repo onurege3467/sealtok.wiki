@@ -13,3 +13,5 @@
 **Do I need `protobufjs`?** No. The protobuf format has its own small built-in codec. The peer dependency entry is left over and will be removed.
 
 **What about Edge runtimes?** Not supported yet, because they lack `node:crypto`.
+
+**Why not just use JWT?** JWT lets the token name its own verification algorithm, which has caused `alg: none` and algorithm-confusion attacks; its claims are readable by anyone; and encrypting them (JWE) is a separate, slower spec. sealtok has no algorithm field (the key decides), encrypts secret-key tokens by default, produces smaller tokens, offers post-quantum signatures and is about 5× faster for secret-key tokens. Keep JWT when other systems require it. See [Performance](Performance) and [Migrating](Migrating).

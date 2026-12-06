@@ -85,6 +85,6 @@ new MemoryStore({
 
 A composite key lets you revoke a combination, for example one user inside one tenant. Field values are joined with `separator` (default `':'`), so make sure the values cannot contain it.
 
-See [`examples/revocation.mts`](https://github.com/onurege3467/webToken/blob/main/examples/revocation.mts) for a runnable version.
+See [`examples/revocation.mts`](https://github.com/onurege3467/sealtok/blob/main/examples/revocation.mts) for a runnable version.
 
 Storage details, TTLs and production advice for each store: [Revocation stores](Revocation-Stores).

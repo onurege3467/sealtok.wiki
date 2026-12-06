@@ -19,4 +19,4 @@ What it does not do:
 
 AES-256-GCM is considered quantum-resistant (Grover's algorithm only halves its effective strength). Ed25519 is not. Use `keys.pair('pq')` when signatures must be too.
 
-The project went through a full security audit in December 2026. Every finding is fixed and has a regression test in [`tests/audit-regressions.test.ts`](https://github.com/onurege3467/webToken/blob/main/tests/audit-regressions.test.ts). Report vulnerabilities privately through GitHub's security advisories for this repository.
+The project went through a full security audit in December 2026. Every finding is fixed and has a regression test in [`tests/audit-regressions.test.ts`](https://github.com/onurege3467/sealtok/blob/main/tests/audit-regressions.test.ts). Report vulnerabilities privately through GitHub's security advisories for this repository.
