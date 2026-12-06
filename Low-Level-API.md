@@ -54,4 +54,4 @@ const pk = keys.import('stk_ed_sk_' + raw.privateKey.toString('base64url'))
 
 ## `VERSION`
 
-The package version as a string (`'1.2.0'`).
+The package version as a string (`'1.3.0'`).

@@ -32,7 +32,7 @@ IdentifierConfig, CompositeKeyConfig, RevocationStore
 
 // Low-level primitives
 AES256GCM, Ed25519, MLDSA65
-VERSION   // '1.2.0'
+VERSION   // '1.3.0'
 ```
 
 The [wiki](Home) documents each of these in full.
