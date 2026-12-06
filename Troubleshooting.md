@@ -33,7 +33,7 @@ The signature does not match this public key. The token was signed by a differen
 The token has no `exp`. Tokens from `sign` always have one; this happens with tokens created by low-level code. Pass `requireExpiration: false` only if you really mean it.
 
 ### `TokenExpiredError` right after signing
-- `expiresIn` was a number. Numbers are **milliseconds**, so `expiresIn: 60` lasts 60 ms. Use `'60s'`.
+- On sealtok 1.x, `expiresIn` was a number: 1.x read numbers as **milliseconds**, so `expiresIn: 60` lasted 60 ms. 2.0 reads them as seconds.
 - The servers' clocks differ. Run NTP, or set `clockTolerance: 5`.
 - `maxAge` is shorter than you meant.
 

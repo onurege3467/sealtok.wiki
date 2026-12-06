@@ -38,7 +38,7 @@
 | `jwt.sign(payload, privateKey, { algorithm: 'EdDSA' })` | `sign(payload, privateKey)` with `keys.pair()` |
 | `jwt.verify(token, secret, { algorithms: ['HS256'] })` | `verify(token, key)`; no algorithms list needed |
 | `jwt.decode(token)` | `inspect(token)` (signed tokens only) |
-| `expiresIn: 3600` (seconds) | `expiresIn: '1h'`. **A number means milliseconds in sealtok.** |
+| `expiresIn: 3600` (seconds) | `expiresIn: 3600` or `'1h'`; numbers are seconds, as in JWT |
 | `TokenExpiredError`, `JsonWebTokenError` | `TokenExpiredError`, `SealtokError` |
 
 Your claims move from the top level into `data`. `verify` returns `data` directly, so application code usually does not change.
